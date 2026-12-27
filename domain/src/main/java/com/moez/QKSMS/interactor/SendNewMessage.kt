@@ -62,12 +62,14 @@ class SendNewMessage @Inject constructor(
             ?:let { Timber.e("unable to get or create a conversation record"); null }
         }
         .map { conversation ->
+            Timber.e("Conversation id for new message: ${conversation.id}")
             // send the message
             messageRepo.sendNewMessages(params.subId, conversation.recipients.map { it.address },
                 params.body, params.attachments, params.sendAsGroup, params.delay)
         }
         .map { messages -> messages.map { it.threadId } }
         .doOnNext { threadIds ->
+            Timber.e("threadIds after sending message: $threadIds")
             conversationRepo.updateConversations(threadIds)
             conversationRepo.markUnarchived(threadIds)
 

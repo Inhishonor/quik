@@ -43,6 +43,7 @@ import io.realm.Realm
 import io.realm.RealmQuery
 import io.realm.RealmResults
 import io.realm.Sort
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -371,6 +372,8 @@ class ConversationRepositoryImpl @Inject constructor(
                 .anyOf("id", threadIds.toLongArray())
                 .findAll()
                 ?.map { conversation ->
+                    Timber.e("Conversation for update conversations: $conversation")
+                    Timber.e("Update conversations: ${conversation.id}")
                     Pair(
                         conversation,
                         realm.where(Message::class.java)
@@ -522,8 +525,7 @@ class ConversationRepositoryImpl @Inject constructor(
                             recipients.addAll(matchedRecipients)
 
                             this.sendAsGroup =
-                                if (recipients.size <= 1) false
-                                else sendAsGroup
+                                recipients.size > 1 && sendAsGroup
 
                             lastMessage = realm.where(Message::class.java)
                                 .equalTo("threadId", threadId)
@@ -562,8 +564,7 @@ class ConversationRepositoryImpl @Inject constructor(
                 recipients.clear()
                 recipients.addAll(matchedRecipients)
                 this.sendAsGroup =
-                    if (recipients.size <= 1) false
-                    else sendAsGroup
+                    recipients.size > 1 && sendAsGroup
             }
             realm.executeTransaction { it.copyToRealmOrUpdate(conversation) }
             return conversation
