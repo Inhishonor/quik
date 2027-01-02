@@ -189,8 +189,8 @@ jobs:
     permissions:
       contents: write
     with:
-      release_ref: ${{ inputs.release_ref || 'master' }}
-      version_name: ${{ needs.build.outputs.version_name }}
+      changelog: metadata/en-US/changelogs/${{ needs.build.outputs.version_code }}.txt
+      ref: ${{ inputs.release_ref || 'master' }}
 
   publish:
     needs: [build, generate_release_notes]
